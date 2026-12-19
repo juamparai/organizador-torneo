@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec.bak
+# Archivos de trabajo y exportaciones locales
+torneo_trabajo*.json
+*.tmp
+.prueba_escritura_*

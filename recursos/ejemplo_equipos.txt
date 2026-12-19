@@ -1,0 +1,55 @@
+Los Pibes
+Juan Pérez
+Mateo Díaz
+Lucas Fernández
+Santiago Romero
+Nicolás Torres
+
+Las Águilas
+Tomás Gómez
+Julián Ruiz
+Bruno Castro
+Facundo Molina
+Emilio Vargas
+
+Deportivo Sur
+Martín Sosa
+Gonzalo Herrera
+Franco Ríos
+Agustín Medina
+Diego Cabrera
+
+Los Tigres
+Iván Núñez
+Pablo Ortiz
+Andrés Silva
+Ramiro Flores
+Ezequiel Benítez
+
+Atlético Norte
+Leandro Acosta
+Sebastián Paredes
+Cristian Reyes
+Jonathan Suárez
+Marcos Giménez
+
+La Banda
+Federico Luna
+Maximiliano Vega
+Rodrigo Campos
+Enzo Domínguez
+Thiago Morales
+
+Sporting Oeste
+Alejandro Cáceres
+Damián Ledesma
+Hernán Villalba
+Joaquín Aguirre
+Kevin Godoy
+
+Unión Central
+Esteban Rojas
+Gabriel Ibarra
+Luciano Peralta
+Matías Quiroga
+Valentín Correa

@@ -1,0 +1,2 @@
+# Dependencias solo para compilar el .exe en Windows
+pyinstaller>=6.0
