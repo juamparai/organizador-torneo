@@ -303,10 +303,11 @@ class DialogoMoverEquipo(tk.Toplevel):
 
 
 class DialogoPartido(tk.Toplevel):
-    """Carga o edición de un resultado (grupos o llave)."""
+    """Carga o edici?n de un resultado (grupos o llave)."""
 
     def __init__(self, parent, torneo: dict, on_accept, *, partido=None,
-                 local_id=None, visitante_id=None, titulo="Resultado del partido", subtitulo=""):
+                 local_id=None, visitante_id=None, titulo="Resultado del partido", subtitulo="",
+                 fase="llave"):
         super().__init__(parent)
         self.title(titulo)
         self.transient(parent.winfo_toplevel())
@@ -317,6 +318,8 @@ class DialogoPartido(tk.Toplevel):
         if partido is not None:
             local_id = partido.get("local")
             visitante_id = partido.get("visitante")
+            fase = partido.get("fase", fase)
+        self.fase = fase
         self.local_id = local_id
         self.visitante_id = visitante_id
         self.eq_local = equipo_por_id(torneo, local_id)
@@ -359,19 +362,23 @@ class DialogoPartido(tk.Toplevel):
         self._construir_lado(contenedor, columnas, 1, "visitante", self.eq_visitante,
                              self.var_goles_visitante, self.var_arq_visitante, self.nombres_visitante)
 
-        self.marco_penales = ttk.LabelFrame(contenedor, text="Ganador por penales", padding=10)
+        self.marco_penales = ttk.LabelFrame(contenedor, text="Definici?n por empate", padding=10)
         self.marco_penales.pack(fill="x", pady=(12, 4))
         self.lbl_penales = ttk.Label(self.marco_penales, text="")
         self.lbl_penales.pack(anchor="w")
         radios = ttk.Frame(self.marco_penales)
         radios.pack(anchor="w", pady=(6, 0))
+        self.radio_sin = ttk.Radiobutton(
+            radios, text="Sin penales (1 punto para cada equipo)", variable=self.var_penales, value="sin_penales"
+        )
         self.radio_local = ttk.Radiobutton(
-            radios, text=self.eq_local["nombre"], variable=self.var_penales, value=self.local_id
+            radios, text=f"Gan? por penales: {self.eq_local['nombre']}", variable=self.var_penales, value=self.local_id
         )
-        self.radio_local.pack(side="left", padx=(0, 18))
         self.radio_visitante = ttk.Radiobutton(
-            radios, text=self.eq_visitante["nombre"], variable=self.var_penales, value=self.visitante_id
+            radios, text=f"Gan? por penales: {self.eq_visitante['nombre']}", variable=self.var_penales, value=self.visitante_id
         )
+        self.radio_sin.pack(side="left", padx=(0, 18))
+        self.radio_local.pack(side="left", padx=(0, 18))
         self.radio_visitante.pack(side="left")
 
         botones = ttk.Frame(contenedor)
@@ -458,6 +465,8 @@ class DialogoPartido(tk.Toplevel):
             self.var_arq_visitante.set(nombre_jugador(self.torneo, partido["arquero_visitante"]))
         if partido.get("penales"):
             self.var_penales.set(partido["penales"])
+        elif partido.get("jugado") and partido.get("goles_local") == partido.get("goles_visitante") and self.fase == "grupos":
+            self.var_penales.set("sin_penales")
 
     def _scores(self):
         try:
@@ -481,15 +490,26 @@ class DialogoPartido(tk.Toplevel):
         if empate:
             self.radio_local.configure(state="normal")
             self.radio_visitante.configure(state="normal")
-            self.lbl_penales.configure(
-                text="El resultado es parejo: marca obligatoriamente quién ganó por penales.",
-                style="Aviso.TLabel",
-            )
-            if not preservar:
-                self.var_penales.set("")
+            if self.fase == "grupos":
+                self.radio_sin.configure(state="normal")
+                if not preservar or self.var_penales.get() not in (self.local_id, self.visitante_id, "sin_penales"):
+                    self.var_penales.set("sin_penales")
+                self.lbl_penales.configure(
+                    text="El resultado es parejo: elige si hubo penales o si se reparte 1 punto a cada equipo.",
+                    style="Aviso.TLabel",
+                )
+            else:
+                self.radio_sin.configure(state="disabled")
+                self.lbl_penales.configure(
+                    text="El resultado es parejo: marca obligatoriamente qui?n gan? por penales.",
+                    style="Aviso.TLabel",
+                )
+                if not preservar or self.var_penales.get() not in (self.local_id, self.visitante_id):
+                    self.var_penales.set("")
         else:
             self.radio_local.configure(state="disabled")
             self.radio_visitante.configure(state="disabled")
+            self.radio_sin.configure(state="disabled")
             self.var_penales.set("")
             self.lbl_penales.configure(text="Solo se habilita cuando el resultado es parejo.", style="TLabel")
 
@@ -525,8 +545,14 @@ class DialogoPartido(tk.Toplevel):
         if not arquero_visitante:
             raise ErrorTorneo(f"Debes elegir el arquero de {self.eq_visitante['nombre']}.")
         penales = self.var_penales.get() if gl == gv else None
-        if gl == gv and penales not in (self.local_id, self.visitante_id):
-            raise ErrorTorneo("El resultado es parejo: debes marcar qué equipo ganó por penales.")
+        if gl == gv:
+            if self.fase == "grupos":
+                if penales not in (self.local_id, self.visitante_id, "sin_penales"):
+                    raise ErrorTorneo("El resultado es parejo: elige un ganador por penales o empate sin penales.")
+                if penales == "sin_penales":
+                    penales = None
+            elif penales not in (self.local_id, self.visitante_id):
+                raise ErrorTorneo("El resultado es parejo: debes marcar qui?n gan? por penales.")
         return {
             "goles_local": gl,
             "goles_visitante": gv,

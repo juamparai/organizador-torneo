@@ -431,6 +431,7 @@ class PartidosTab(ttk.Frame):
             ) is not None,
             local_id=local, visitante_id=visitante,
             titulo="Cargar resultado de grupos",
+            fase="grupos",
             subtitulo=f"{grupo} · {nombre_equipo(torneo, local)} vs {nombre_equipo(torneo, visitante)}",
         )
 
@@ -446,8 +447,8 @@ class PartidosTab(ttk.Frame):
             lambda datos: self.marco.aplicar_cambio(editar_resultado_partido, pid, **datos) is not None,
             partido=partido,
             titulo="Editar resultado de grupos",
-            subtitulo=f"{partido.get('grupo', '')} · {nombre_equipo(torneo, partido.get('local'))} vs "
-                      f"{nombre_equipo(torneo, partido.get('visitante'))}",
+            subtitulo=f"{partido.get('grupo', '')} - {nombre_equipo(torneo, partido.get('local'))} vs {nombre_equipo(torneo, partido.get('visitante'))}",
+            fase="grupos",
         )
 
     def _borrar(self):

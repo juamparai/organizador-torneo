@@ -256,10 +256,23 @@ class TestPartidosYTablas(unittest.TestCase):
         self.assertEqual(tabla[b["id"]]["gc"], 3)
         self.assertEqual(tabla[b["id"]]["dg"], -2)
 
-    def test_2_2_exige_penales_y_reparte_2_y_1(self):
+    def test_2_2_sin_penales_reparte_1_y_1(self):
         a, b = self.equipos[0], self.equipos[1]
-        with self.assertRaises(ErrorTorneo):
-            cargar_grupo(self.t, self.g, a, b, 2, 2)
+        cargar_grupo(self.t, self.g, a, b, 2, 2,
+                     goles_local=[{"jugador": jugador(a, 0), "cantidad": 2}],
+                     goles_visitante=[{"jugador": jugador(b, 0), "cantidad": 2}])
+        tabla = {f["equipo"]: f for f in tabla_grupo(self.t, self.g)}
+        self.assertEqual(tabla[a["id"]]["pts"], 1)
+        self.assertEqual(tabla[b["id"]]["pts"], 1)
+        self.assertEqual(tabla[a["id"]]["gp"], 0)
+        self.assertEqual(tabla[a["id"]]["pp"], 0)
+        self.assertEqual(tabla[b["id"]]["gp"], 0)
+        self.assertEqual(tabla[b["id"]]["pp"], 0)
+        self.assertEqual(tabla[a["id"]]["dg"], 0)
+        self.assertEqual(tabla[b["id"]]["dg"], 0)
+
+    def test_2_2_con_penales_reparte_2_y_1(self):
+        a, b = self.equipos[0], self.equipos[1]
         cargar_grupo(self.t, self.g, a, b, 2, 2, penales_eq=a,
                      goles_local=[{"jugador": jugador(a, 0), "cantidad": 2}],
                      goles_visitante=[{"jugador": jugador(b, 0), "cantidad": 2}])

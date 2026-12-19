@@ -295,10 +295,13 @@ def validar_torneo(datos: dict) -> dict:
             pen = p.get("penales")
             if isinstance(gl, int) and isinstance(gv, int):
                 if gl == gv:
-                    if pen not in (p.get("local"), p.get("visitante")):
-                        errores.append(f"El partido {pid} está empatado y no tiene ganador por penales válido.")
+                    if fase == "grupos":
+                        if pen not in (None, p.get("local"), p.get("visitante")):
+                            errores.append(f"El partido {pid} est? empatado y no tiene un resultado de penales v?lido.")
+                    elif pen not in (p.get("local"), p.get("visitante")):
+                        errores.append(f"El partido {pid} est? empatado y no tiene ganador por penales v?lido.")
                 elif pen is not None:
-                    errores.append(f"El partido {pid} no está empatado y no debería tener ganador por penales.")
+                    errores.append(f"El partido {pid} no est? empatado y no deber?a tener ganador por penales.")
         if fase == "grupos":
             grupo = p.get("grupo") or p.get("ronda")
             if grupo not in grupos_vistos:

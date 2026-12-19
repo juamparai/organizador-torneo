@@ -467,15 +467,17 @@ def _validar_resultado(
     arquero_local,
     arquero_visitante,
     penales,
+    *,
+    fase: str = "grupos",
 ) -> dict:
     if local is None or visitante is None:
-        raise ErrorTorneo("El cruce todavía no tiene ambos equipos definidos.")
+        raise ErrorTorneo("El cruce todav?a no tiene ambos equipos definidos.")
     eq_local = equipo_por_id(torneo, local)
     eq_visitante = equipo_por_id(torneo, visitante)
     if eq_local is None or eq_visitante is None:
         raise ErrorTorneo("Los equipos del partido no existen.")
     if local == visitante:
-        raise ErrorTorneo("Un equipo no puede enfrentarse a sí mismo.")
+        raise ErrorTorneo("Un equipo no puede enfrentarse a s? mismo.")
     if not _es_entero(goles_local) or goles_local < 0:
         raise ErrorTorneo("Los goles del equipo local deben ser un entero mayor o igual a cero.")
     if not _es_entero(goles_visitante) or goles_visitante < 0:
@@ -496,10 +498,18 @@ def _validar_resultado(
         raise ErrorTorneo(f"Debes elegir un arquero del equipo {eq_visitante['nombre']} (visitante).")
 
     if goles_local == goles_visitante:
-        if penales not in (local, visitante):
-            raise ErrorTorneo(
-                "El resultado es parejo: debes marcar qué equipo ganó por penales."
-            )
+        if fase == "grupos":
+            if penales in (None, "", "sin_penales"):
+                penales = None
+            elif penales not in (local, visitante):
+                raise ErrorTorneo(
+                    "El resultado es parejo: elige un ganador por penales o marca empate sin penales."
+                )
+        else:
+            if penales not in (local, visitante):
+                raise ErrorTorneo(
+                    "El resultado es parejo: debes marcar qui?n gan? por penales."
+                )
     else:
         if penales not in (None, ""):
             raise ErrorTorneo(
@@ -673,6 +683,7 @@ def editar_resultado_partido(
         arquero_local,
         arquero_visitante,
         penales,
+        fase=partido.get("fase", "grupos"),
     )
     nuevo = copia_torneo(torneo)
     destino = partido_por_id(nuevo, pid)
@@ -766,6 +777,9 @@ def _acumular_partido(fila_local: dict, fila_visitante: dict, partido: dict) -> 
             fila_visitante["pts"] += 2
             fila_local["pp"] += 1
             fila_local["pts"] += 1
+        else:
+            fila_local["pts"] += 1
+            fila_visitante["pts"] += 1
     fila_local["dg"] = fila_local["gf"] - fila_local["gc"]
     fila_visitante["dg"] = fila_visitante["gf"] - fila_visitante["gc"]
 
@@ -1209,9 +1223,13 @@ def resultado_texto(partido: dict) -> str:
 
 
 def descripcion_penales(torneo: dict, partido: dict) -> str:
+    if not (partido.get("jugado") and partido.get("goles_local") == partido.get("goles_visitante")):
+        return ""
     pen = partido.get("penales")
-    if partido.get("jugado") and partido.get("goles_local") == partido.get("goles_visitante") and pen:
-        return f"Penales: ganó {nombre_equipo(torneo, pen)}"
+    if pen in (partido.get("local"), partido.get("visitante")):
+        return f"Penales: gan? {nombre_equipo(torneo, pen)}"
+    if partido.get("fase") == "grupos":
+        return "Empate sin penales"
     return ""
 
 
